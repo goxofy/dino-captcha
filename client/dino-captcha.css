@@ -1,0 +1,73 @@
+/* dino-captcha.css — 验证码组件样式（可覆盖这些类） */
+.dino-captcha {
+  --dc-border: #d8d8df;
+  --dc-bg: #ffffff;
+  --dc-fg: #1f2330;
+  --dc-muted: #6b7280;
+  --dc-accent: #2563eb;
+  --dc-ok: #16a34a;
+  --dc-fail: #dc2626;
+
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  border: 1px solid var(--dc-border);
+  border-radius: 12px;
+  background: var(--dc-bg);
+  color: var(--dc-fg);
+  font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  overflow: hidden;
+  user-select: none;
+}
+.dino-captcha *, .dino-captcha *::before, .dino-captcha *::after { box-sizing: border-box; }
+
+.dino-captcha__header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-bottom: 1px solid var(--dc-border);
+}
+.dino-captcha__title { font-weight: 600; }
+.dino-captcha__status {
+  font-size: 12px; padding: 2px 8px; border-radius: 999px;
+  background: #f3f4f6; color: var(--dc-muted);
+}
+.dino-captcha[data-state="playing"]   .dino-captcha__status,
+.dino-captcha[data-state="verifying"] .dino-captcha__status { color: var(--dc-accent); background: #eff6ff; }
+.dino-captcha[data-state="failed"]    .dino-captcha__status,
+.dino-captcha[data-state="error"]     .dino-captcha__status { color: var(--dc-fail); background: #fef2f2; }
+.dino-captcha[data-state="verified"]  .dino-captcha__status { color: var(--dc-ok); background: #f0fdf4; }
+
+.dino-captcha__game {
+  position: relative;
+  /* 复刻原版：上白下暖米色的细腻渐变 */
+  background: linear-gradient(180deg, #ffffff 0%, #f7f3ea 68%, #efe6d4 100%);
+  line-height: 0;
+}
+.dino-captcha__canvas {
+  display: block; width: 100%; height: auto; outline: none; cursor: pointer;
+  touch-action: manipulation;
+}
+.dino-captcha__canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--dc-accent); }
+
+.dino-captcha__bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px; border-top: 1px solid var(--dc-border);
+}
+.dino-captcha__score { font-variant-numeric: tabular-nums; color: var(--dc-muted); }
+.dino-captcha[data-state="verified"] .dino-captcha__score { color: var(--dc-ok); font-weight: 600; }
+
+.dino-captcha__retry {
+  font: inherit; cursor: pointer; border: 1px solid var(--dc-border);
+  background: #fff; color: var(--dc-fg); padding: 4px 12px; border-radius: 8px;
+}
+.dino-captcha__retry:hover { background: #f3f4f6; }
+
+.dino-captcha__hint { padding: 8px 12px 12px; font-size: 12px; color: var(--dc-muted); }
+.dino-captcha[data-state="verified"] .dino-captcha__hint { display: none; }
+
+/* 暗色：给容器加 .dino-captcha--dark */
+.dino-captcha--dark {
+  --dc-border: #2b2f3a; --dc-bg: #15171e; --dc-fg: #e5e7eb; --dc-muted: #9ca3af;
+}
+.dino-captcha--dark .dino-captcha__status { background: #1f2330; }
+.dino-captcha--dark .dino-captcha__game { background: #0f1116; }
+.dino-captcha--dark .dino-captcha__retry { background: #1f2330; color: #e5e7eb; }

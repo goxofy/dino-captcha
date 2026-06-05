@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DinoCaptcha 登录演示</title>
+  <link rel="stylesheet" href="/client/dino-captcha.css">
+  <style>
+    body { font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+           max-width: 520px; margin: 48px auto; padding: 0 16px; color: #1f2330; }
+    h1 { font-size: 22px; }
+    label { display: block; margin: 12px 0 4px; font-size: 14px; }
+    input[type=text], input[type=password] {
+      width: 100%; padding: 9px 11px; border: 1px solid #d8d8df; border-radius: 8px; font: inherit; }
+    .submit { margin-top: 18px; width: 100%; padding: 10px; border: 0; border-radius: 8px;
+      background: #2563eb; color: #fff; font: inherit; cursor: pointer; }
+    .submit:disabled { background: #9ca3af; cursor: not-allowed; }
+    .log { margin-top: 12px; font-size: 14px; min-height: 1.4em; }
+    .log.ok { color: #16a34a; } .log.err { color: #dc2626; }
+    .note { margin-top: 28px; font-size: 13px; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <h1>🦖 登录（恐龙验证码演示）</h1>
+
+  <form id="login-form">
+    <label for="u">用户名</label>
+    <input type="text" id="u" placeholder="输入用户名" value="demo">
+
+    <label for="p">密码</label>
+    <input type="password" id="p" placeholder="输入密码" value="demo">
+
+    <label>人机验证</label>
+    <div id="captcha"></div>
+
+    <button type="submit" class="submit" id="submit-btn" disabled>登 录</button>
+    <div class="log" id="log"></div>
+  </form>
+
+  <p class="note">越过仙人掌、得分达到目标即通过。分数由<strong>服务端重放你的操作算出</strong>，
+  改前端分数 / 伪造 token 都无效。</p>
+
+  <!-- 依赖顺序：sprites → sim → renderer → captcha -->
+  <script src="/client/dino-sprites.js"></script>
+  <script src="/client/dino-sim.js"></script>
+  <script src="/client/dino-renderer.js"></script>
+  <script src="/client/dino-captcha.js"></script>
+  <script>
+    const submitBtn = document.getElementById('submit-btn');
+    const log = document.getElementById('log');
+    let token = null;
+
+    const cap = DinoCaptcha.render('#captcha', {
+      apiBase: '/api/captcha',
+      onVerified({ token: t, score }) {
+        token = t;
+        submitBtn.disabled = false;
+        log.className = 'log ok';
+        log.textContent = '✓ 验证通过，得分 ' + score;
+      },
+      onReset() {
+        token = null;
+        submitBtn.disabled = true;
+        log.textContent = '';
+      },
+      onError({ message }) {
+        log.className = 'log err';
+        log.textContent = message || '验证失败，请重玩';
+      },
+    });
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!cap.isVerified()) { alert('请先完成恐龙验证'); return; }
+      const r = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('u').value,
+          password: document.getElementById('p').value,
+          captcha_token: token,
+        }),
+      });
+      const j = await r.json();
+      if (j.ok) {
+        log.className = 'log ok';
+        log.textContent = j.message + '，欢迎 ' + j.user;
+      } else {
+        log.className = 'log err';
+        log.textContent = (j.error && j.error.message) || '登录失败';
+        // token 已被核销，需重新验证
+        submitBtn.disabled = true;
+        cap.reset();
+      }
+    });
+  </script>
+</body>
+</html>

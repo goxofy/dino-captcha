@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pyvenv/
+
+# Node
+node_modules/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# 第三方网页快照（仅作参考，非本项目代码，勿入库）
+example/
+
+# 原版参考截图
+1.png
